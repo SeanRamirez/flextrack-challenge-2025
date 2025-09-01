@@ -1,0 +1,142 @@
+# FlexTrack Challenge Configuration
+
+# Data paths
+data:
+  raw_data_path: "data/raw"
+  processed_data_path: "data/processed"
+  interim_data_path: "data/interim"
+  
+# Model paths
+models:
+  model_dir: "models"
+  results_dir: "results"
+  submissions_dir: "submissions"
+  
+# Logging
+logging:
+  log_dir: "logs"
+  log_level: "INFO"
+  
+# Task 1: Classification Parameters
+classification:
+  # Target variable
+  target_col: "Demand_Response_Flag"
+  
+  # Features
+  feature_cols:
+    - "Dry_Bulb_Temperature"
+    - "Global_Horizontal_Radiation"
+    - "Building_Power"
+  
+  # Time-based features
+  time_features:
+    - "hour"
+    - "day_of_week"
+    - "month"
+    - "season"
+    - "is_weekend"
+    - "is_business_hour"
+  
+  # Lag features
+  lag_features:
+    power_lags: [1, 2, 3, 4, 6, 8, 12, 24]  # 15-min intervals
+    temp_lags: [1, 2, 4, 8, 12, 24]
+    radiation_lags: [1, 2, 4, 8, 12, 24]
+  
+  # Rolling window features
+  rolling_windows:
+    power_windows: [4, 8, 12, 24, 48, 96]  # 1h, 2h, 3h, 6h, 12h, 24h
+    temp_windows: [4, 8, 12, 24]
+    radiation_windows: [4, 8, 12, 24]
+  
+  # Statistics to compute
+  rolling_stats:
+    - "mean"
+    - "std"
+    - "min"
+    - "max"
+    - "median"
+    - "skew"
+    - "kurtosis"
+
+# Model parameters
+models:
+  random_forest:
+    n_estimators: 100
+    max_depth: 10
+    min_samples_split: 5
+    min_samples_leaf: 2
+    random_state: 42
+    class_weight: "balanced"
+  
+  xgboost:
+    n_estimators: 100
+    max_depth: 6
+    learning_rate: 0.1
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
+    scale_pos_weight: 1.0
+  
+  lightgbm:
+    n_estimators: 100
+    max_depth: 6
+    learning_rate: 0.1
+    subsample: 0.8
+    colsample_bytree: 0.8
+    random_state: 42
+    class_weight: "balanced"
+  
+  lstm:
+    sequence_length: 96  # 24 hours of 15-min data
+    hidden_size: 64
+    num_layers: 2
+    dropout: 0.2
+    learning_rate: 0.001
+    batch_size: 32
+    epochs: 50
+
+# Cross-validation
+cv:
+  n_splits: 5
+  test_size: 0.2
+  random_state: 42
+
+# Evaluation metrics
+evaluation:
+  primary_metric: "geometric_mean_score"
+  secondary_metrics:
+    - "f1_score"
+    - "precision"
+    - "recall"
+    - "accuracy"
+  
+# Submission format
+submission:
+  required_columns:
+    - "Site"
+    - "Timestamp"
+    - "Demand_Response_Flag"
+  
+  output_format: "csv"
+  index: false
+
+# Data preprocessing
+preprocessing:
+  # Missing value handling
+  missing_values:
+    strategy: "interpolate"  # or "drop", "fill_forward"
+    method: "linear"
+  
+  # Outlier handling
+  outliers:
+    method: "iqr"  # or "zscore", "isolation_forest"
+    threshold: 1.5
+  
+  # Scaling
+  scaling:
+    method: "robust"  # or "standard", "minmax"
+  
+  # Encoding
+  encoding:
+    categorical_method: "onehot"  # or "label", "target"
